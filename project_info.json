@@ -1,0 +1,38 @@
+{
+    "id": 20,
+    "title": "Medical Imaging Dataset",
+    "category": "Image Data",
+    "description": "Medical image dataset with X-rays, CT scans, and MRI images with diagnostic labels for medical image analysis and disease detection.",
+    "full_description": "This dataset contains medical images including X-rays, CT scans, and MRI images with diagnostic labels and annotations. Perfect for medical image analysis, disease detection, computer-aided diagnosis, and healthcare AI applications.",
+    "technologies": [
+        "DICOM",
+        "PNG",
+        "JPG",
+        "NumPy",
+        "PIL",
+        "OpenCV"
+    ],
+    "difficulty": "Advanced",
+    "source_link": "./medical-imaging/medical-imaging.zip",
+    "demo_link": "./medical-imaging/",
+    "features": [
+        "X-ray images",
+        "CT scan images",
+        "MRI images",
+        "Diagnostic labels",
+        "Ready for medical AI models"
+    ],
+    "icon": "fas fa-image",
+    "icon_color": "text-info",
+    "project_image": "./medical-imaging/medical-imaging.png",
+    "project_image_alt": "Medical Imaging Dataset - rskworld.in",
+    "contact": {
+        "website": "https://rskworld.in",
+        "email": "help@rskworld.in",
+        "support_email": "support@rskworld.in",
+        "phone": "+91 93305 39277",
+        "founder": "Molla Samser",
+        "designer_tester": "Rima Khatun"
+    }
+}
+

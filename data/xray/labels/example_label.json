@@ -1,0 +1,18 @@
+{
+    "diagnosis": "Normal",
+    "confidence": 0.95,
+    "date": "2024-01-15",
+    "modality": "X-ray",
+    "body_part": "Chest",
+    "annotations": {
+        "findings": ["No acute findings", "Clear lung fields"],
+        "recommendations": ["Routine follow-up"]
+    },
+    "metadata": {
+        "patient_id": "ANONYMIZED",
+        "age": "N/A",
+        "gender": "N/A",
+        "technique": "Digital radiography"
+    }
+}
+

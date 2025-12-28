@@ -1,0 +1,19 @@
+{
+    "diagnosis": "Normal",
+    "confidence": 0.92,
+    "date": "2024-01-15",
+    "modality": "CT Scan",
+    "body_part": "Head",
+    "annotations": {
+        "findings": ["No acute intracranial abnormality", "Normal brain parenchyma"],
+        "recommendations": ["No follow-up required"]
+    },
+    "metadata": {
+        "patient_id": "ANONYMIZED",
+        "age": "N/A",
+        "gender": "N/A",
+        "technique": "CT without contrast",
+        "slice_thickness": "5mm"
+    }
+}
+

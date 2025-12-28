@@ -1,0 +1,11 @@
+{
+    "downloaded_datasets": [
+        "X-ray images",
+        "CT scan images",
+        "MRI images"
+    ],
+    "total_images": 1157,
+    "xray_images": 1147,
+    "ct_images": 5,
+    "mri_images": 5
+}

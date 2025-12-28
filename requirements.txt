@@ -1,0 +1,19 @@
+# Medical Imaging Dataset - Requirements
+# ======================================
+# 
+# Project: Medical Imaging Dataset
+# Website: https://rskworld.in
+# Contact: help@rskworld.in, support@rskworld.in
+# Phone: +91 93305 39277
+# Founder: Molla Samser
+# Designer & Tester: Rima Khatun
+#
+# This file contains all required Python packages for the Medical Imaging Dataset project.
+
+numpy>=1.21.0
+Pillow>=8.3.0
+opencv-python>=4.5.0
+pydicom>=2.2.0
+matplotlib>=3.4.0
+pandas>=1.3.0
+

@@ -1,0 +1,23 @@
+{
+    "diagnosis": "Normal",
+    "confidence": 0.9,
+    "date": "2024-01-15",
+    "modality": "X-ray",
+    "body_part": "Chest",
+    "source": "COVID-19 Chest X-ray Dataset (GitHub)",
+    "license": "MIT",
+    "annotations": {
+        "findings": [
+            "From public COVID-19 dataset"
+        ],
+        "recommendations": [
+            "Educational use only"
+        ]
+    },
+    "metadata": {
+        "patient_id": "ANONYMIZED",
+        "age": "N/A",
+        "gender": "N/A",
+        "technique": "Digital radiography"
+    }
+}
