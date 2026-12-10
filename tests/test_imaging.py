@@ -50,6 +50,26 @@ class DatasetTests(TestCase):
                     np.testing.assert_array_equal(dicom_images[0], pixels)
             self.assertEqual(dataset.get_dataset_info()['total_images'], 9)
 
+    @patch('scripts.visualize.plt.show')
+    def test_multiframe_xray_loads_first_frame_for_visualization(self, show):
+        first = np.arange(20, dtype=np.uint8).reshape(4, 5)
+        frames = np.stack([first, first + 20])
+        with TemporaryDirectory() as directory:
+            for modality in ('xray', 'ct_scan'):
+                image_dir = Path(directory, modality, 'images')
+                image_dir.mkdir(parents=True)
+                self._save_dicom(image_dir / 'multi.dcm', frames)
+
+            dataset = MedicalImagingDataset(directory)
+            xray_images, labels = dataset.load_xray_images('DICOM')
+            np.testing.assert_array_equal(xray_images[0], first)
+            np.testing.assert_array_equal(dataset.load_ct_images('DICOM')[0][0], frames)
+            try:
+                visualize_batch(xray_images, labels)
+                show.assert_called_once()
+            finally:
+                plt.close('all')
+
     @staticmethod
     def _save_dicom(path, pixels):
         meta = FileMetaDataset()
@@ -57,7 +77,9 @@ class DatasetTests(TestCase):
         meta.MediaStorageSOPInstanceUID = generate_uid()
         meta.TransferSyntaxUID = ExplicitVRLittleEndian
         dataset = FileDataset(str(path), {}, file_meta=meta, preamble=b'\0' * 128)
-        dataset.Rows, dataset.Columns = pixels.shape
+        dataset.Rows, dataset.Columns = pixels.shape[-2:]
+        if pixels.ndim == 3:
+            dataset.NumberOfFrames = pixels.shape[0]
         dataset.SamplesPerPixel = 1
         dataset.PhotometricInterpretation = 'MONOCHROME2'
         dataset.BitsAllocated = dataset.BitsStored = 8

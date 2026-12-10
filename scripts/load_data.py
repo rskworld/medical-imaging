@@ -92,8 +92,10 @@ class MedicalImagingDataset:
             suffix = image_file.suffix.lower()
             if not image_file.is_file() or suffix not in extensions:
                 continue
-            image = (self._load_dicom(image_file) if suffix in DICOM_EXTENSIONS
-                     else self._load_image(image_file))
+            if suffix in DICOM_EXTENSIONS:
+                image = self._load_dicom(image_file, first_frame=modality_path == self.xray_path)
+            else:
+                image = self._load_image(image_file)
             if image is None:
                 continue
 
@@ -127,12 +129,13 @@ class MedicalImagingDataset:
             print(f"Error loading image {image_path}: {e}")
             return None
     
-    def _load_dicom(self, dicom_path):
+    def _load_dicom(self, dicom_path, first_frame=False):
         """
         Load a DICOM file.
         
         Args:
             dicom_path (Path): Path to the DICOM file
+            first_frame (bool): Return only the first frame of a multi-frame image
             
         Returns:
             numpy.ndarray: Image array or None if loading fails
@@ -144,6 +147,8 @@ class MedicalImagingDataset:
         try:
             dicom_data = pydicom.dcmread(str(dicom_path))
             image = dicom_data.pixel_array
+            if first_frame and int(dicom_data.get('NumberOfFrames') or 1) > 1:
+                image = image[0]
             return image
         except Exception as e:
             print(f"Error loading DICOM file {dicom_path}: {e}")
