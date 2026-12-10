@@ -13,9 +13,9 @@ This module provides image preprocessing functions for medical images
 including normalization, resizing, and enhancement.
 """
 
+from os import PathLike
 import numpy as np
 import cv2
-from PIL import Image
 from typing import Tuple, Optional
 
 
@@ -36,7 +36,7 @@ def preprocess_image(image_path: str,
         numpy.ndarray: Preprocessed image array
     """
     # Load image
-    image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+    image = cv2.imread(str(image_path), cv2.IMREAD_GRAYSCALE)
     
     if image is None:
         raise ValueError(f"Could not load image from {image_path}")
@@ -166,11 +166,13 @@ def apply_window_level(image: np.ndarray, window: int = 400, level: int = 50) ->
     Returns:
         numpy.ndarray: Windowed image
     """
-    min_val = level - window // 2
-    max_val = level + window // 2
+    if window <= 0:
+        raise ValueError("Window width must be positive")
+    min_val = level - window / 2
+    max_val = level + window / 2
     
     # Clip values
-    image = np.clip(image, min_val, max_val)
+    image = np.clip(image.astype(np.float64), min_val, max_val)
     
     # Normalize to [0, 255]
     image = ((image - min_val) / (max_val - min_val) * 255).astype(np.uint8)
@@ -197,11 +199,19 @@ def batch_preprocess(images: list,
     preprocessed = []
     
     for image in images:
-        if isinstance(image, str):
+        if isinstance(image, (str, PathLike)):
             # If it's a path, load and preprocess
             processed = preprocess_image(image, image_type, target_size, normalize)
         else:
             # If it's already an array, preprocess directly
+            if image_type in ('xray', 'ct_scan', 'mri') and image.ndim == 3:
+                channels = image.shape[-1]
+                if channels == 1:
+                    image = image[..., 0]
+                elif channels in (3, 4):
+                    conversion = cv2.COLOR_RGB2GRAY if channels == 3 else cv2.COLOR_RGBA2GRAY
+                    image = cv2.cvtColor(image, conversion)
+
             if target_size:
                 image = cv2.resize(image, target_size, interpolation=cv2.INTER_AREA)
             
@@ -235,4 +245,3 @@ if __name__ == '__main__':
     print("- enhance_contrast(): Enhance image contrast")
     print("- apply_window_level(): Apply window/level transformation")
     print("- batch_preprocess(): Preprocess a batch of images")
-

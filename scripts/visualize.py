@@ -35,7 +35,7 @@ def visualize_medical_image(image_path: str,
         save_path (str): Path to save the visualization
     """
     # Load image
-    image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+    image = cv2.imread(str(image_path), cv2.IMREAD_GRAYSCALE)
     
     if image is None:
         raise ValueError(f"Could not load image from {image_path}")
@@ -107,14 +107,14 @@ def visualize_batch(images: List[np.ndarray],
         figsize (tuple): Figure size
     """
     n_images = len(images)
+    if cols < 1:
+        raise ValueError("cols must be positive")
+    if not n_images:
+        return
     rows = (n_images + cols - 1) // cols
     
-    fig, axes = plt.subplots(rows, cols, figsize=figsize)
-    
-    if n_images == 1:
-        axes = [axes]
-    else:
-        axes = axes.flatten()
+    fig, axes = plt.subplots(rows, cols, figsize=figsize, squeeze=False)
+    axes = axes.ravel()
     
     for i, image in enumerate(images):
         ax = axes[i]
@@ -147,16 +147,20 @@ def compare_preprocessing(image_path: str,
         save_path (str): Path to save the comparison
     """
     from scripts.preprocess import preprocess_image
-    
+
     # Load original image
-    original = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+    original = cv2.imread(str(image_path), cv2.IMREAD_GRAYSCALE)
     
     # Determine image type from path
-    image_type = 'xray'
-    if 'ct' in image_path.lower() or 'ct_scan' in image_path.lower():
-        image_type = 'ct_scan'
-    elif 'mri' in image_path.lower():
+    path = Path(image_path)
+    directories = {part.lower() for part in path.parent.parts}
+    stem = path.stem.lower()
+    if 'mri' in directories or stem == 'mri' or stem.startswith('mri_'):
         image_type = 'mri'
+    elif directories.intersection({'ct', 'ct_scan'}) or stem == 'ct' or stem.startswith('ct_'):
+        image_type = 'ct_scan'
+    else:
+        image_type = 'xray'
     
     # Preprocess image
     processed = preprocess_image(image_path, image_type=image_type)
@@ -225,4 +229,3 @@ if __name__ == '__main__':
     print("- visualize_batch(): Visualize multiple images in a grid")
     print("- compare_preprocessing(): Compare original and preprocessed images")
     print("- plot_statistics(): Plot dataset statistics")
-

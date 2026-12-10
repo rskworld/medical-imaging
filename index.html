@@ -40,6 +40,11 @@
             margin-bottom: 50px;
         }
         
+        .navbar-brand {
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
         .card {
             border: none;
             border-radius: 15px;
@@ -87,6 +92,7 @@
             display: block;
             margin: 5px 0;
             border-left: 3px solid var(--info-color);
+            overflow-wrap: anywhere;
         }
         
         .bg-dark code.text-info {
@@ -108,6 +114,10 @@
         .card h4, .card h5 {
             color: #333;
         }
+
+        #download, #gallery {
+            overflow-wrap: anywhere;
+        }
     </style>
 </head>
 <body>
@@ -117,7 +127,7 @@
             <a class="navbar-brand" href="#">
                 <i class="fas fa-image text-info"></i> Medical Imaging Dataset
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
@@ -149,9 +159,9 @@
                 <i class="fas fa-image text-info"></i> Medical Imaging Dataset
             </h1>
             <p class="lead mb-4">Medical image dataset with X-rays, CT scans, and MRI images with diagnostic labels for medical image analysis and disease detection.</p>
-            <div class="mt-4">
+            <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
                 <span class="badge bg-warning text-dark fs-6 px-3 py-2">Advanced Difficulty</span>
-                <span class="badge bg-info text-dark fs-6 px-3 py-2 ms-2">Image Data</span>
+                <span class="badge bg-info text-dark fs-6 px-3 py-2">Image Data</span>
             </div>
         </div>
     </section>
@@ -161,7 +171,7 @@
         <div class="row">
             <div class="col-lg-8 mx-auto">
                 <div class="card">
-                    <div class="card-body p-5">
+                    <div class="card-body p-3 p-sm-5">
                         <h2 class="card-title mb-4">
                             <i class="fas fa-info-circle text-info"></i> Project Overview
                         </h2>
@@ -236,7 +246,7 @@
                         </p>
                         <div class="bg-dark text-light p-3 rounded mb-3">
                             <code class="text-info">from scripts.preprocess import preprocess_image</code><br>
-                            <code class="text-success">processed = preprocess_image('image.png', image_type='xray')</code><br>
+                            <code class="text-success">processed = preprocess_image('data/xray/images/000001-1.jpg', image_type='xray')</code><br>
                             <code class="text-success"># X-ray: CLAHE + Gaussian blur</code><br>
                             <code class="text-success"># CT Scan: Histogram equalization + Median filter</code><br>
                             <code class="text-success"># MRI: CLAHE + Bilateral filter</code>
@@ -286,17 +296,18 @@
                             Includes batch visualization and preprocessing comparison tools.
                         </p>
                         <div class="bg-dark text-light p-3 rounded mb-3">
-                            <code class="text-info">from scripts.visualize import visualize_medical_image</code><br>
-                            <code class="text-success">visualize_medical_image('image.png', 'label.json')</code><br>
-                            <code class="text-warning">visualize_batch(images, labels, cols=3)</code><br>
-                            <code class="text-warning">compare_preprocessing('image.png')</code><br>
-                            <code class="text-warning">plot_statistics(dataset_info)</code>
+                            <code class="text-info">from scripts.visualize import visualize_medical_image, visualize_batch, compare_preprocessing, plot_statistics</code><br>
+                            <code class="text-success">image_path = 'data/xray/images/000001-1.jpg'</code><br>
+                            <code class="text-success">visualize_medical_image(image_path, 'data/xray/labels/000001-1.json')</code><br>
+                            <code class="text-warning">visualize_batch(xray_images, xray_labels, cols=3)</code><br>
+                            <code class="text-warning">compare_preprocessing(image_path)</code><br>
+                            <code class="text-warning">plot_statistics(dataset.get_dataset_info())</code>
                         </div>
                         <ul class="list-unstyled">
                             <li><i class="fas fa-check text-success"></i> Single image visualization with annotations</li>
                             <li><i class="fas fa-check text-success"></i> Batch image grid visualization</li>
                             <li><i class="fas fa-check text-success"></i> Before/After preprocessing comparison</li>
-                            <li><i class="fas fa-check text-success"></i> Dataset statistics charts (bar/pie)</li>
+                            <li><i class="fas fa-check text-success"></i> Dataset statistics bar chart</li>
                             <li><i class="fas fa-check text-success"></i> Diagnostic label overlay display</li>
                             <li><i class="fas fa-check text-success"></i> Confidence score visualization</li>
                         </ul>
@@ -328,7 +339,7 @@
                             <li><i class="fas fa-check text-success"></i> Image count per modality</li>
                             <li><i class="fas fa-check text-success"></i> Total dataset statistics</li>
                             <li><i class="fas fa-check text-success"></i> Visual statistics plots</li>
-                            <li><i class="fas fa-check text-success"></i> Bar charts and pie charts</li>
+                            <li><i class="fas fa-check text-success"></i> Bar charts</li>
                         </ul>
                     </div>
                 </div>
@@ -336,7 +347,7 @@
         </div>
 
         <!-- Feature 5: Image Types -->
-        <div class="row mb-4">
+        <div class="row g-4 mb-4">
             <div class="col-md-4">
                 <div class="card text-center h-100">
                     <div class="card-body p-4">
@@ -370,14 +381,14 @@
         </div>
 
         <!-- Feature 6: Additional Features -->
-        <div class="row">
+        <div class="row g-4">
             <div class="col-md-6">
                 <div class="card h-100">
                     <div class="card-body p-4">
                         <h5 class="card-title">
                             <i class="fas fa-tags text-info"></i> Diagnostic Labels
                         </h5>
-                        <p class="card-text">All images include JSON-format diagnostic labels with:</p>
+                        <p class="card-text">Where available, JSON-format labels can include:</p>
                         <ul>
                             <li>Diagnosis information</li>
                             <li>Confidence scores</li>
@@ -720,7 +731,7 @@
     <!-- Technologies Section -->
     <section id="technologies" class="container mb-5">
         <div class="card">
-            <div class="card-body p-5">
+            <div class="card-body p-3 p-sm-5">
                 <h2 class="card-title mb-4 text-center">
                     <i class="fas fa-tools text-info"></i> Technologies Used
                 </h2>
@@ -749,7 +760,7 @@
     <!-- Download Section -->
     <section id="download" class="container mb-5">
         <div class="card bg-info text-white">
-            <div class="card-body p-5 text-center">
+            <div class="card-body p-3 p-sm-5 text-center">
                 <h2 class="card-title mb-4">
                     <i class="fas fa-download"></i> Download Dataset
                 </h2>
@@ -758,7 +769,7 @@
                 </p>
                 <div class="mb-4">
                     <a href="./medical-imaging.zip" class="btn btn-light btn-lg" download>
-                        <i class="fas fa-file-archive"></i> Download Dataset (ZIP) - 2.11 MB
+                        <i class="fas fa-file-archive"></i> Download Dataset (ZIP)
                     </a>
                 </div>
                 <div class="alert alert-light mt-3 text-dark">
@@ -795,6 +806,14 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const navigation = document.getElementById('navbarNav');
+        const navigationToggle = document.querySelector('.navbar-toggler');
+        navigation.addEventListener('click', (event) => {
+            if (event.target.closest('.nav-link') && navigationToggle.getAttribute('aria-expanded') === 'true' && window.bootstrap) {
+                bootstrap.Collapse.getOrCreateInstance(navigation, { toggle: false }).hide();
+            }
+        });
+    </script>
 </body>
 </html>
-
