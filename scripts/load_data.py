@@ -13,10 +13,8 @@ This module provides functionality to load medical imaging data including
 X-rays, CT scans, and MRI images with their diagnostic labels.
 """
 
-import os
 import numpy as np
 from PIL import Image
-import cv2
 import json
 from pathlib import Path
 try:
@@ -25,6 +23,17 @@ try:
 except ImportError:
     DICOM_AVAILABLE = False
     print("Warning: pydicom not available. DICOM files cannot be loaded.")
+
+
+DICOM_EXTENSIONS = {'.dcm', '.dicom'}
+FORMAT_EXTENSIONS = {
+    'png': {'.png'},
+    'jpg': {'.jpg', '.jpeg'},
+    'jpeg': {'.jpg', '.jpeg'},
+    'dcm': DICOM_EXTENSIONS,
+    'dicom': DICOM_EXTENSIONS,
+}
+IMAGE_EXTENSIONS = {'.png', '.jpg', '.jpeg'} | DICOM_EXTENSIONS
 
 
 class MedicalImagingDataset:
@@ -50,147 +59,57 @@ class MedicalImagingDataset:
         self.ct_path = self.data_path / 'ct_scan'
         self.mri_path = self.data_path / 'mri'
         
-    def load_xray_images(self, image_format='PNG'):
-        """
-        Load X-ray images from the dataset.
-        
-        Args:
-            image_format (str): Image format to load (PNG, JPG, DICOM)
-            
-        Returns:
-            list: List of image arrays and their corresponding labels
-        """
-        images = []
-        labels = []
-        
-        images_dir = self.xray_path / 'images'
-        labels_dir = self.xray_path / 'labels'
-        
-        if not images_dir.exists():
-            print(f"Warning: X-ray images directory not found at {images_dir}")
+    def load_xray_images(self, image_format=None):
+        """Return X-ray images and labels; optionally filter by PNG, JPG, or DICOM."""
+        return self._load_images(self.xray_path, image_format)
+
+    def load_ct_images(self, image_format=None):
+        """Return CT images and labels; optionally filter by PNG, JPG, or DICOM."""
+        return self._load_images(self.ct_path, image_format)
+
+    def load_mri_images(self, image_format=None):
+        """Return MRI images and labels; optionally filter by PNG, JPG, or DICOM."""
+        return self._load_images(self.mri_path, image_format)
+
+    def _load_images(self, modality_path, image_format):
+        if image_format is None:
+            extensions = IMAGE_EXTENSIONS
+        else:
+            image_format = image_format.lower().lstrip('.')
+            if image_format not in FORMAT_EXTENSIONS:
+                raise ValueError(f"Unsupported image format: {image_format}")
+            extensions = FORMAT_EXTENSIONS[image_format]
+
+        images_dir = modality_path / 'images'
+        labels_dir = modality_path / 'labels'
+        images, labels = [], []
+
+        if not images_dir.is_dir():
+            print(f"Warning: Images directory not found at {images_dir}")
             return images, labels
-        
-        for image_file in images_dir.iterdir():
-            if not image_file.is_file():
+
+        for image_file in sorted(images_dir.iterdir()):
+            suffix = image_file.suffix.lower()
+            if not image_file.is_file() or suffix not in extensions:
                 continue
-            if image_file.suffix.lower() in ['.png', '.jpg', '.jpeg']:
+            if suffix in DICOM_EXTENSIONS:
+                image = self._load_dicom(image_file, first_frame=modality_path == self.xray_path)
+            else:
                 image = self._load_image(image_file)
-                if image is not None:
-                    images.append(image)
-                    # Load corresponding label
-                    label_file = labels_dir / f"{image_file.stem}.json"
-                    if label_file.exists():
-                        try:
-                            with open(label_file, 'r') as f:
-                                labels.append(json.load(f))
-                        except (json.JSONDecodeError, IOError) as e:
-                            print(f"Warning: Could not load label file {label_file}: {e}")
-                            labels.append(None)
-                    else:
-                        labels.append(None)
-        
-        return images, labels
-    
-    def load_ct_images(self, image_format='PNG'):
-        """
-        Load CT scan images from the dataset.
-        
-        Args:
-            image_format (str): Image format to load (PNG, JPG, DICOM)
-            
-        Returns:
-            list: List of image arrays and their corresponding labels
-        """
-        images = []
-        labels = []
-        
-        images_dir = self.ct_path / 'images'
-        labels_dir = self.ct_path / 'labels'
-        
-        if not images_dir.exists():
-            print(f"Warning: CT scan images directory not found at {images_dir}")
-            return images, labels
-        
-        for image_file in images_dir.iterdir():
-            if not image_file.is_file():
+            if image is None:
                 continue
-            if image_file.suffix.lower() in ['.png', '.jpg', '.jpeg']:
-                image = self._load_image(image_file)
-                if image is not None:
-                    images.append(image)
-                    # Load corresponding label
-                    label_file = labels_dir / f"{image_file.stem}.json"
-                    if label_file.exists():
-                        try:
-                            with open(label_file, 'r') as f:
-                                labels.append(json.load(f))
-                        except (json.JSONDecodeError, IOError) as e:
-                            print(f"Warning: Could not load label file {label_file}: {e}")
-                            labels.append(None)
-                    else:
-                        labels.append(None)
-            elif image_file.suffix.lower() == '.dcm' and DICOM_AVAILABLE:
-                image = self._load_dicom(image_file)
-                if image is not None:
-                    images.append(image)
-                    label_file = labels_dir / f"{image_file.stem}.json"
-                    if label_file.exists():
-                        with open(label_file, 'r') as f:
-                            labels.append(json.load(f))
-                    else:
-                        labels.append(None)
-        
-        return images, labels
-    
-    def load_mri_images(self, image_format='PNG'):
-        """
-        Load MRI images from the dataset.
-        
-        Args:
-            image_format (str): Image format to load (PNG, JPG, DICOM)
-            
-        Returns:
-            list: List of image arrays and their corresponding labels
-        """
-        images = []
-        labels = []
-        
-        images_dir = self.mri_path / 'images'
-        labels_dir = self.mri_path / 'labels'
-        
-        if not images_dir.exists():
-            print(f"Warning: MRI images directory not found at {images_dir}")
-            return images, labels
-        
-        for image_file in images_dir.iterdir():
-            if not image_file.is_file():
-                continue
-            if image_file.suffix.lower() in ['.png', '.jpg', '.jpeg']:
-                image = self._load_image(image_file)
-                if image is not None:
-                    images.append(image)
-                    # Load corresponding label
-                    label_file = labels_dir / f"{image_file.stem}.json"
-                    if label_file.exists():
-                        try:
-                            with open(label_file, 'r') as f:
-                                labels.append(json.load(f))
-                        except (json.JSONDecodeError, IOError) as e:
-                            print(f"Warning: Could not load label file {label_file}: {e}")
-                            labels.append(None)
-                    else:
-                        labels.append(None)
-            elif image_file.suffix.lower() == '.dcm' and DICOM_AVAILABLE:
-                image = self._load_dicom(image_file)
-                if image is not None:
-                    images.append(image)
-                    label_file = labels_dir / f"{image_file.stem}.json"
-                    if label_file.exists():
-                        with open(label_file, 'r') as f:
-                            labels.append(json.load(f))
-                    else:
-                        labels.append(None)
-        
+
+            label = None
+            label_file = labels_dir / f"{image_file.stem}.json"
+            if label_file.is_file():
+                try:
+                    with label_file.open(encoding='utf-8') as f:
+                        label = json.load(f)
+                except (ValueError, OSError) as e:
+                    print(f"Warning: Could not load label file {label_file}: {e}")
+            images.append(image)
+            labels.append(label)
+
         return images, labels
     
     def _load_image(self, image_path):
@@ -204,18 +123,19 @@ class MedicalImagingDataset:
             numpy.ndarray: Image array or None if loading fails
         """
         try:
-            image = Image.open(image_path)
-            return np.array(image)
+            with Image.open(image_path) as image:
+                return np.array(image)
         except Exception as e:
             print(f"Error loading image {image_path}: {e}")
             return None
     
-    def _load_dicom(self, dicom_path):
+    def _load_dicom(self, dicom_path, first_frame=False):
         """
         Load a DICOM file.
         
         Args:
             dicom_path (Path): Path to the DICOM file
+            first_frame (bool): Return only the first frame of a multi-frame image
             
         Returns:
             numpy.ndarray: Image array or None if loading fails
@@ -227,6 +147,10 @@ class MedicalImagingDataset:
         try:
             dicom_data = pydicom.dcmread(str(dicom_path))
             image = dicom_data.pixel_array
+            if first_frame and int(dicom_data.get('NumberOfFrames') or 1) > 1:
+                image = image[0]
+            if dicom_data.get('PhotometricInterpretation') == 'MONOCHROME1':
+                image = image.min() + (image.max() - image)
             return image
         except Exception as e:
             print(f"Error loading DICOM file {dicom_path}: {e}")
@@ -246,26 +170,13 @@ class MedicalImagingDataset:
             'total_images': 0
         }
         
-        # Count X-ray images
-        if self.xray_path.exists():
-            images_dir = self.xray_path / 'images'
-            if images_dir.exists():
-                info['xray_count'] = len([f for f in images_dir.iterdir() 
-                                         if f.is_file() and f.suffix.lower() in ['.png', '.jpg', '.jpeg']])
-        
-        # Count CT scan images
-        if self.ct_path.exists():
-            images_dir = self.ct_path / 'images'
-            if images_dir.exists():
-                info['ct_count'] = len([f for f in images_dir.iterdir() 
-                                       if f.is_file() and f.suffix.lower() in ['.png', '.jpg', '.jpeg', '.dcm']])
-        
-        # Count MRI images
-        if self.mri_path.exists():
-            images_dir = self.mri_path / 'images'
-            if images_dir.exists():
-                info['mri_count'] = len([f for f in images_dir.iterdir() 
-                                        if f.is_file() and f.suffix.lower() in ['.png', '.jpg', '.jpeg', '.dcm']])
+        for key, modality_path in [('xray_count', self.xray_path),
+                                   ('ct_count', self.ct_path),
+                                   ('mri_count', self.mri_path)]:
+            images_dir = modality_path / 'images'
+            if images_dir.is_dir():
+                info[key] = sum(f.is_file() and f.suffix.lower() in IMAGE_EXTENSIONS
+                                for f in images_dir.iterdir())
         
         info['total_images'] = info['xray_count'] + info['ct_count'] + info['mri_count']
         
@@ -292,4 +203,3 @@ if __name__ == '__main__':
     print(f"\nLoaded {len(xray_images)} X-ray images")
     print(f"Loaded {len(ct_images)} CT scan images")
     print(f"Loaded {len(mri_images)} MRI images")
-
