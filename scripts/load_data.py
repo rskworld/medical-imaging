@@ -149,6 +149,8 @@ class MedicalImagingDataset:
             image = dicom_data.pixel_array
             if first_frame and int(dicom_data.get('NumberOfFrames') or 1) > 1:
                 image = image[0]
+            if dicom_data.get('PhotometricInterpretation') == 'MONOCHROME1':
+                image = image.min() + (image.max() - image)
             return image
         except Exception as e:
             print(f"Error loading DICOM file {dicom_path}: {e}")

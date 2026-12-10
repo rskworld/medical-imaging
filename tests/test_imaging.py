@@ -70,8 +70,18 @@ class DatasetTests(TestCase):
             finally:
                 plt.close('all')
 
+    def test_monochrome1_inverts_pixel_order_and_preserves_dtype(self):
+        pixels = np.array([[-32768, -50], [0, 32767]], dtype=np.int16)
+        with TemporaryDirectory() as directory:
+            image_dir = Path(directory, 'xray', 'images')
+            image_dir.mkdir(parents=True)
+            self._save_dicom(image_dir / 'inverted.dcm', pixels, 'MONOCHROME1')
+            images, _ = MedicalImagingDataset(directory).load_xray_images('DICOM')
+            self.assertEqual(images[0].dtype, pixels.dtype)
+            np.testing.assert_array_equal(images[0], [[32767, 49], [-1, -32768]])
+
     @staticmethod
-    def _save_dicom(path, pixels):
+    def _save_dicom(path, pixels, photometric='MONOCHROME2'):
         meta = FileMetaDataset()
         meta.MediaStorageSOPClassUID = SecondaryCaptureImageStorage
         meta.MediaStorageSOPInstanceUID = generate_uid()
@@ -81,10 +91,10 @@ class DatasetTests(TestCase):
         if pixels.ndim == 3:
             dataset.NumberOfFrames = pixels.shape[0]
         dataset.SamplesPerPixel = 1
-        dataset.PhotometricInterpretation = 'MONOCHROME2'
-        dataset.BitsAllocated = dataset.BitsStored = 8
-        dataset.HighBit = 7
-        dataset.PixelRepresentation = 0
+        dataset.PhotometricInterpretation = photometric
+        dataset.BitsAllocated = dataset.BitsStored = pixels.dtype.itemsize * 8
+        dataset.HighBit = dataset.BitsStored - 1
+        dataset.PixelRepresentation = int(pixels.dtype.kind == 'i')
         dataset.PixelData = pixels.tobytes()
         dataset.save_as(str(path))
 
