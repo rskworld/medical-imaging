@@ -153,14 +153,13 @@ def compare_preprocessing(image_path: str,
     
     # Determine image type from path
     path = Path(image_path)
-    directories = {part.lower() for part in path.parent.parts}
-    stem = path.stem.lower()
-    if 'mri' in directories or stem == 'mri' or stem.startswith('mri_'):
-        image_type = 'mri'
-    elif directories.intersection({'ct', 'ct_scan'}) or stem == 'ct' or stem.startswith('ct_'):
-        image_type = 'ct_scan'
+    modalities = {'xray': 'xray', 'ct': 'ct_scan', 'ct_scan': 'ct_scan', 'mri': 'mri'}
+    for part in reversed(path.parent.parts):
+        image_type = modalities.get(part.lower())
+        if image_type:
+            break
     else:
-        image_type = 'xray'
+        image_type = modalities.get(path.stem.lower().split('_', 1)[0], 'xray')
     
     # Preprocess image
     processed = preprocess_image(image_path, image_type=image_type)

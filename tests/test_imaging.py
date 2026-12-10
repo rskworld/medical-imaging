@@ -149,3 +149,15 @@ class VisualizationTests(TestCase):
                 Image.fromarray(np.zeros((8, 8), dtype=np.uint8)).save(path)
                 compare_preprocessing(path)
                 preprocess.assert_called_with(path, image_type=modality)
+
+    @patch('scripts.visualize.plt.show')
+    @patch('scripts.preprocess.preprocess_image', return_value=np.zeros((8, 8)))
+    def test_comparison_prefers_the_nearest_modality_folder(self, preprocess, show):
+        with TemporaryDirectory() as directory:
+            for ancestor, modality in [('mri', 'ct_scan'), ('ct_scan', 'mri'), ('mri', 'xray')]:
+                with self.subTest(ancestor=ancestor, modality=modality):
+                    path = Path(directory, ancestor, modality, 'images', 'sample.png')
+                    path.parent.mkdir(parents=True)
+                    Image.fromarray(np.zeros((8, 8), dtype=np.uint8)).save(path)
+                    compare_preprocessing(path)
+                    preprocess.assert_called_with(path, image_type=modality)
